@@ -1,0 +1,11 @@
+email,password,expectSuccess,description
+valid.user@example.com,SecurePass1!,true,Happy path — valid credentials
+valid.user@example.com,WrongPass99!,false,Wrong password
+,SecurePass1!,false,Empty email field
+valid.user@example.com,,false,Empty password field
+notanemail,SecurePass1!,false,Malformed email — no @ symbol
+valid.user@example.com,short,false,Password too short (< 8 chars)
+VALID.USER@EXAMPLE.COM,SecurePass1!,true,Uppercase email — case-insensitive login
+valid.user+tag@example.com,SecurePass1!,false,Email with plus tag (may not be registered)
+' OR 1=1; --,anypassword,false,SQL injection in email
+<img src=x onerror=alert(1)>,anypassword,false,XSS payload in email

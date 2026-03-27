@@ -1,0 +1,62 @@
+[
+  {
+    "description": "Valid user — happy path login",
+    "email": "valid.user@example.com",
+    "password": "SecurePass1!",
+    "expectSuccess": true
+  },
+  {
+    "description": "Wrong password — expect error",
+    "email": "valid.user@example.com",
+    "password": "WrongPass99!",
+    "expectSuccess": false
+  },
+  {
+    "description": "Empty email — expect validation error",
+    "email": "",
+    "password": "SecurePass1!",
+    "expectSuccess": false
+  },
+  {
+    "description": "Empty password — expect validation error",
+    "email": "valid.user@example.com",
+    "password": "",
+    "expectSuccess": false
+  },
+  {
+    "description": "Malformed email (no @) — expect validation error",
+    "email": "notanemail",
+    "password": "SecurePass1!",
+    "expectSuccess": false
+  },
+  {
+    "description": "Email with leading/trailing spaces — app should trim",
+    "email": "  valid.user@example.com  ",
+    "password": "SecurePass1!",
+    "expectSuccess": true
+  },
+  {
+    "description": "Maximum length email (254 chars) — should be accepted or gracefully rejected",
+    "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@verylongdomainname.example.com",
+    "password": "SecurePass1!",
+    "expectSuccess": false
+  },
+  {
+    "description": "Unicode characters in password — app should handle gracefully",
+    "email": "valid.user@example.com",
+    "password": "Pässwörd1!",
+    "expectSuccess": false
+  },
+  {
+    "description": "SQL injection payload in email",
+    "email": "' OR 1=1; --",
+    "password": "anypassword",
+    "expectSuccess": false
+  },
+  {
+    "description": "XSS payload in email field",
+    "email": "<script>alert('xss')</script>",
+    "password": "anypassword",
+    "expectSuccess": false
+  }
+]

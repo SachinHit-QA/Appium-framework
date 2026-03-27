@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<!--
+    parallel-suite.xml — TestNG suite for parallel multi-device execution.
+
+    Parallel strategy: "tests" level
+    • Each <test> block runs in its own thread with its own AppiumDriver instance.
+    • ThreadLocal in DriverFactory ensures complete thread isolation.
+    • Each <test> overrides "platform", "android.device.name" (or ios equivalent)
+      so you can run Android + iOS simultaneously on different devices/emulators.
+
+    CI/CD usage:
+      mvn test -Dplatform=android -Dandroid.device.name=emulator-5554
+      or simply:
+      mvn test   (picks up this XML via maven-surefire-plugin config in pom.xml)
+-->
+
+<suite name="Mobile Automation Suite — Parallel"
+       verbose="2"
+       parallel="tests"
+       thread-count="2"
+       data-provider-thread-count="2">
+
+    <!-- ================================================================ -->
+    <!--  Global parameters (defaults; overridden per <test> block below)  -->
+    <!-- ================================================================ -->
+    <parameter name="appium.server.url" value="http://127.0.0.1:4723"/>
+
+    <!-- ================================================================ -->
+    <!--  Listeners                                                        -->
+    <!-- ================================================================ -->
+    <listeners>
+        <listener class-name="runners.ExtentReportListener"/>
+        <!-- Retry failed tests once (comment out if not using RetryAnalyzer) -->
+        <!-- <listener class-name="runners.RetryListener"/> -->
+    </listeners>
+
+    <!-- ================================================================ -->
+    <!--  TEST BLOCK 1 — Android Emulator (or physical device)            -->
+    <!-- ================================================================ -->
+    <test name="Android Tests — Pixel 7 Emulator" preserve-order="true">
+
+        <!-- Override config.properties for this specific device -->
+        <parameter name="platform"                  value="android"/>
+        <parameter name="android.device.name"       value="emulator-5554"/>
+        <parameter name="android.platform.version"  value="13"/>
+        <parameter name="android.app.package"       value="com.example.myapp"/>
+        <parameter name="android.app.activity"      value="com.example.myapp.MainActivity"/>
+        <parameter name="android.app.path"          value="resources/app/sample-app.apk"/>
+
+        <!-- Groups to run (comment out to run all groups) -->
+        <!--
+        <groups>
+            <run>
+                <include name="smoke"/>
+                <include name="regression"/>
+            </run>
+        </groups>
+        -->
+
+        <classes>
+            <class name="tests.LoginTests">
+                <methods>
+                    <!-- Include all test methods in LoginTests -->
+                    <include name="testSuccessfulLogin"/>
+                    <include name="testRememberMePreFillsEmail"/>
+                    <include name="testLoginWithWrongPassword"/>
+                    <include name="testLoginWithUnregisteredEmail"/>
+                    <include name="testLoginWithEmptyEmail"/>
+                    <include name="testLoginWithEmptyPassword"/>
+                    <include name="testLoginWithSqlInjection"/>
+                    <include name="testLoginWithXssPayload"/>
+                    <include name="testAiGeneratedLoginInputs"/>
+                    <include name="testLoginDataDrivenJson"/>
+                    <include name="testLoginDataDrivenCsv"/>
+                </methods>
+            </class>
+            <class name="tests.HomeTests">
+                <methods>
+                    <include name="testHomeScreenVisible"/>
+                    <include name="testContentCardsDisplayed"/>
+                    <include name="testNavigateToSettings"/>
+                    <include name="testSearchBarInteraction"/>
+                    <include name="testNotificationBadgeState"/>
+                    <include name="testScrollAndLoadMore"/>
+                    <include name="testTapContentCard"/>
+                    <include name="testLogoutFlow"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <!-- ================================================================ -->
+    <!--  TEST BLOCK 2 — iOS Simulator                                     -->
+    <!-- ================================================================ -->
+    <test name="iOS Tests — iPhone 14 Simulator" preserve-order="true">
+
+        <parameter name="platform"              value="ios"/>
+        <parameter name="ios.device.name"       value="iPhone 14"/>
+        <parameter name="ios.platform.version"  value="16.4"/>
+        <parameter name="ios.bundle.id"         value="com.example.myapp"/>
+        <parameter name="ios.app.path"          value="resources/app/sample-app.app"/>
+
+        <classes>
+            <class name="tests.LoginTests">
+                <methods>
+                    <include name="testSuccessfulLogin"/>
+                    <include name="testLoginWithWrongPassword"/>
+                    <include name="testLoginWithEmptyEmail"/>
+                    <include name="testLoginWithEmptyPassword"/>
+                    <include name="testLoginWithSqlInjection"/>
+                    <include name="testAiGeneratedLoginInputs"/>
+                    <include name="testLoginDataDrivenJson"/>
+                </methods>
+            </class>
+            <class name="tests.HomeTests">
+                <methods>
+                    <include name="testHomeScreenVisible"/>
+                    <include name="testNavigateToSettings"/>
+                    <include name="testLogoutFlow"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <!-- ================================================================ -->
+    <!--  SMOKE SUITE — Quick sanity check (single device)                -->
+    <!-- Uncomment and run with: mvn test -DsuiteXmlFile=smoke-suite.xml  -->
+    <!-- ================================================================ -->
+    <!--
+    <test name="Smoke Tests — Android" preserve-order="true">
+        <parameter name="platform" value="android"/>
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="tests.LoginTests"/>
+            <class name="tests.HomeTests"/>
+        </classes>
+    </test>
+    -->
+
+</suite>
